@@ -1,0 +1,16 @@
+{
+  "framesRendered": 8564,
+  "formats": [
+    "1920x1080",
+    "1080x1920"
+  ],
+  "frameStep": 1,
+  "scenes": 15,
+  "determinismSamples": 67,
+  "cameraLayerComparisons": 62562,
+  "maxCameraPanPxPerFrame": 8.26,
+  "maxZoomDeltaPerFrame": 0.01174,
+  "largestSceneMarkupKB": 586,
+  "narratorOnScreenShare": "29.8%",
+  "seconds": 159
+}

@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - feat/premium-organic-motion-v1
+      - main
 
 permissions:
   contents: read
@@ -12,7 +12,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -29,20 +29,14 @@ jobs:
         run: npm run check:core
       - name: Verify narration alignment
         run: npm run qa:timing
-      - name: Test scene visuals and continuous camera
+      - name: Render every frame of every scene in Node
         run: npm run qa:visual
+      - name: Build and measure the soundtrack
+        run: npm run qa:audio
+      - name: Verify the preserved Episode 01 sources
+        run: npm run creation:qa:timing && npm run creation:qa:visual
       - name: Test Remotion Studio in both formats
-        run: |
-          npx remotion studio src/index.ts --no-open --port=3000 > studio.log 2>&1 &
-          STUDIO_PID=$!
-          trap 'kill "$STUDIO_PID" || true' EXIT
-          for i in $(seq 1 90); do
-            if curl -fsS "http://localhost:3000/LaCreacion" > /dev/null; then
-              break
-            fi
-            sleep 2
-          done
-          npm run qa:studio
+        run: npm run qa:studio
       - name: Upload visual inspection captures
         if: always()
         uses: actions/upload-artifact@v4
@@ -50,7 +44,5 @@ jobs:
           name: remotion-visual-qa
           if-no-files-found: ignore
           path: |
-            qa/rebuild/studio/
-            qa/rebuild/studio-report.json
-            qa/rebuild/timing-check.json
-            studio.log
+            qa/eden/studio/
+            docs/episodios/02-eden/reporte-*.json

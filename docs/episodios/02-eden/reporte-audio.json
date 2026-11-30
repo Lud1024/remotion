@@ -1,0 +1,38 @@
+{
+  "master": {
+    "durationSec": 133.2,
+    "sampleRate": 48000,
+    "channels": 2,
+    "clippedSamples": 0,
+    "integratedLufs": -15.96,
+    "truePeakDb": -2.28,
+    "loudnessRangeLu": 3.3
+  },
+  "limiter": {
+    "ceilingDbfs": -2.35,
+    "maxReductionDb": 1.35,
+    "percentSamplesOver05Db": 0.326
+  },
+  "voiceIntegrity": {
+    "bestLagSamples": 0,
+    "correlation": 1
+  },
+  "voiceOverBacking": {
+    "fullBand": {
+      "averageDb": 17.38,
+      "worstTenthDb": 7.76
+    },
+    "phoneBand300to4000": {
+      "averageDb": 19.36,
+      "worstTenthDb": 6.52
+    }
+  },
+  "effectsRetainedInPhoneBandDb": -3.15,
+  "cueOnsets": {
+    "checked": 19,
+    "withoutClearAttack": []
+  },
+  "events": 141,
+  "rendered": [],
+  "note": "La banda de teléfono es una simulación; conviene una escucha en un dispositivo físico."
+}

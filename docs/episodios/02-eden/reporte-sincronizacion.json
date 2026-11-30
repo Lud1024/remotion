@@ -1,0 +1,20 @@
+{
+  "words": 359,
+  "captionPages": 84,
+  "pagesWith3to6Words": "82/84",
+  "longPausesWithoutCaption": 32,
+  "emphasisedWords": 32,
+  "emphasisShare": "8.9%",
+  "wordsMostlyOverLowEnergy": 10,
+  "scenes": 15,
+  "markers": 64,
+  "audioSeconds": 130.19425,
+  "videoFrames": 3996,
+  "videoSeconds": 133.2,
+  "lipSync": {
+    "method": "estimated from Spanish spelling + audio energy (NOT phonetic alignment)",
+    "mouthOpenInPauses": "0/456 fotogramas",
+    "mouthMovingWhileVoiced": "2211/2214 fotogramas"
+  },
+  "note": "Comprueban coherencia temporal. Los tiempos por palabra proceden de alineación automática y las formas de boca son estimadas; no es anotación fonética humana."
+}

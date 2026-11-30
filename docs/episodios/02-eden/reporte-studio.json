@@ -1,0 +1,19 @@
+{
+  "visits": 396,
+  "pairsCompared": {
+    "subtitle/title": 536,
+    "subtitle/robot": 98,
+    "title/robot": 158,
+    "subtitle/label": 114,
+    "subtitle/card": 8,
+    "title/label": 48,
+    "subtitle/recap": 28
+  },
+  "perFormat": {
+    "ElHuertoDeEden": 230,
+    "ElHuertoDeEdenVertical": 166
+  },
+  "pageExceptions": 0,
+  "collisions": [],
+  "seconds": 400
+}

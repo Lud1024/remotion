@@ -1,0 +1,75 @@
+{
+  "durationSec": 130.19425,
+  "videoSeconds": 133.2,
+  "durationInFrames": 3996,
+  "scriptWords": 359,
+  "recognizedFragments": 360,
+  "recognitionDifferences": [
+    {
+      "wordIndex": 120,
+      "script": "De",
+      "recognized": "Del"
+    },
+    {
+      "wordIndex": 139,
+      "script": "Gihón,",
+      "recognized": "quijón"
+    },
+    {
+      "wordIndex": 140,
+      "script": "Hidekel",
+      "recognized": "y dequel"
+    },
+    {
+      "wordIndex": 242,
+      "script": "pusiera",
+      "recognized": "pusieran"
+    },
+    {
+      "wordIndex": 243,
+      "script": "nombre,",
+      "recognized": "hombre,"
+    }
+  ],
+  "editorialCorrections": [
+    {
+      "heard": "Kénesis",
+      "written": "Génesis",
+      "reason": "Error de reconocimiento."
+    },
+    {
+      "heard": "Pison",
+      "written": "Pisón",
+      "reason": "Ortografía del nombre propio."
+    },
+    {
+      "heard": "Quijón",
+      "written": "Gihón",
+      "reason": "Ortografía del nombre propio."
+    },
+    {
+      "heard": "y Dequel",
+      "written": "Hidekel",
+      "reason": "Un solo nombre que Whisper partió en dos fragmentos."
+    },
+    {
+      "heard": "pusieran hombre",
+      "written": "pusiera nombre",
+      "reason": "Segmentación errónea de «pusie-ra-nombre» (Génesis 2:19). Confirmar de oído."
+    }
+  ],
+  "agreementBetweenReadings": {
+    "medianMs": 5,
+    "p95Ms": 25,
+    "secondaryScore": 4.1
+  },
+  "pausesMeasured": 46,
+  "pausesAssigned": 45,
+  "captionPages": 84,
+  "emphasizedWords": 32,
+  "sourceLoudness": {
+    "integratedLufs": -18.81,
+    "truePeakDb": -1.18,
+    "loudnessRangeLu": 3.2
+  }
+}

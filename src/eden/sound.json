@@ -1,0 +1,871 @@
+{
+ "note": "Generado por tools/eden/build_sound.mjs. Música, ambiente y efectos son síntesis original; la voz es la grabación sin cambios de velocidad ni tono.",
+ "sampleRate": 48000,
+ "durationSec": 133.2,
+ "narrationSha256": "40452c3f55869f5c34846048eb742bdbf6c7f3687f3fbe41999e71a531f5c38e",
+ "ducking": {
+  "score": 0.52,
+  "ambience": 0.42,
+  "effects": 0.24
+ },
+ "voiceOverBedTargetDb": 17,
+ "masterGainDb": -0.13,
+ "limiter": {
+  "ceilingDbfs": -2.35,
+  "maxReductionDb": 1.35,
+  "percentSamplesOver05Db": 0.326
+ },
+ "measured": {
+  "integratedLufs": -15.96,
+  "truePeakDb": -2.28,
+  "loudnessRangeLu": 3.3
+ },
+ "events": [
+  {
+   "kind": "chime",
+   "at": 6.1,
+   "frame": 183,
+   "note": "se enciende el árbol de la vida"
+  },
+  {
+   "kind": "chime",
+   "at": 7.967,
+   "frame": 239,
+   "note": "se enciende el segundo árbol"
+  },
+  {
+   "kind": "whoosh",
+   "at": 9.25,
+   "frame": 278,
+   "note": "viento que rebobina la historia"
+  },
+  {
+   "kind": "dust",
+   "at": 15.2,
+   "frame": 456,
+   "note": "el polvo se reúne"
+  },
+  {
+   "kind": "breath",
+   "at": 18.9,
+   "frame": 567,
+   "note": "aliento de vida"
+  },
+  {
+   "kind": "heartbeat",
+   "at": 22.367,
+   "frame": 671,
+   "note": "ser viviente"
+  },
+  {
+   "kind": "heartbeat",
+   "at": 22.833,
+   "frame": 685,
+   "note": "ser viviente"
+  },
+  {
+   "kind": "whoosh",
+   "at": 24.433,
+   "frame": 733,
+   "note": "las hojas se abren"
+  },
+  {
+   "kind": "whoosh",
+   "at": 29.567,
+   "frame": 887,
+   "note": "crece un árbol"
+  },
+  {
+   "kind": "growth",
+   "at": 29.633,
+   "frame": 889,
+   "note": "árboles que crecen"
+  },
+  {
+   "kind": "whoosh",
+   "at": 29.933,
+   "frame": 898,
+   "note": "crece un árbol"
+  },
+  {
+   "kind": "whoosh",
+   "at": 30.3,
+   "frame": 909,
+   "note": "crece un árbol"
+  },
+  {
+   "kind": "chime",
+   "at": 37.133,
+   "frame": 1114,
+   "note": "árbol de la vida"
+  },
+  {
+   "kind": "chime",
+   "at": 38.633,
+   "frame": 1159,
+   "note": "árbol del conocimiento"
+  },
+  {
+   "kind": "whoosh",
+   "at": 41.2,
+   "frame": 1236,
+   "note": "la cámara asciende"
+  },
+  {
+   "kind": "splash",
+   "at": 45.7,
+   "frame": 1371,
+   "note": "el río se divide"
+  },
+  {
+   "kind": "label",
+   "at": 47.133,
+   "frame": 1414,
+   "note": "pison"
+  },
+  {
+   "kind": "label",
+   "at": 47.9,
+   "frame": 1437,
+   "note": "gihon"
+  },
+  {
+   "kind": "label",
+   "at": 48.733,
+   "frame": 1462,
+   "note": "hidekel"
+  },
+  {
+   "kind": "label",
+   "at": 49.633,
+   "frame": 1489,
+   "note": "eufrates"
+  },
+  {
+   "kind": "dig",
+   "at": 56.867,
+   "frame": 1706,
+   "note": "manos en la tierra"
+  },
+  {
+   "kind": "dig",
+   "at": 57.3,
+   "frame": 1719,
+   "note": "manos en la tierra"
+  },
+  {
+   "kind": "sprout",
+   "at": 57.5,
+   "frame": 1725,
+   "note": "brota la planta"
+  },
+  {
+   "kind": "dig",
+   "at": 57.733,
+   "frame": 1732,
+   "note": "manos en la tierra"
+  },
+  {
+   "kind": "whoosh",
+   "at": 61.433,
+   "frame": 1843,
+   "note": "la mano alcanza el fruto"
+  },
+  {
+   "kind": "pick",
+   "at": 62.3,
+   "frame": 1869,
+   "note": "toma un fruto cualquiera"
+  },
+  {
+   "kind": "tension",
+   "at": 63.633,
+   "frame": 1909,
+   "note": "cambia la atmósfera"
+  },
+  {
+   "kind": "leaf",
+   "at": 70.3,
+   "frame": 2109,
+   "note": "una hoja cae y se marchita"
+  },
+  {
+   "kind": "birds",
+   "at": 75,
+   "frame": 2250,
+   "note": "aves de dos en dos"
+  },
+  {
+   "kind": "birds",
+   "at": 76.967,
+   "frame": 2309,
+   "note": "aves de dos en dos"
+  },
+  {
+   "kind": "step",
+   "at": 82.067,
+   "frame": 2462,
+   "note": "sheep:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.2,
+   "frame": 2466,
+   "note": "sheep:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.2,
+   "frame": 2466,
+   "note": "elephant:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.333,
+   "frame": 2470,
+   "note": "sheep:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.433,
+   "frame": 2473,
+   "note": "sheep:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.433,
+   "frame": 2473,
+   "note": "deer:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.5,
+   "frame": 2475,
+   "note": "elephant:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.567,
+   "frame": 2477,
+   "note": "sheep:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.567,
+   "frame": 2477,
+   "note": "deer:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.7,
+   "frame": 2481,
+   "note": "sheep:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.733,
+   "frame": 2482,
+   "note": "deer:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.8,
+   "frame": 2484,
+   "note": "elephant:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.833,
+   "frame": 2485,
+   "note": "sheep:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.867,
+   "frame": 2486,
+   "note": "deer:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 82.867,
+   "frame": 2486,
+   "note": "lion:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 82.967,
+   "frame": 2489,
+   "note": "sheep:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83,
+   "frame": 2490,
+   "note": "deer:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.033,
+   "frame": 2491,
+   "note": "lion:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.1,
+   "frame": 2493,
+   "note": "sheep:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.1,
+   "frame": 2493,
+   "note": "fox:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.1,
+   "frame": 2493,
+   "note": "elephant:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.167,
+   "frame": 2495,
+   "note": "deer:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.167,
+   "frame": 2495,
+   "note": "lion:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.2,
+   "frame": 2496,
+   "note": "fox:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.233,
+   "frame": 2497,
+   "note": "sheep:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.3,
+   "frame": 2499,
+   "note": "deer:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.3,
+   "frame": 2499,
+   "note": "fox:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.333,
+   "frame": 2500,
+   "note": "sheep:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.333,
+   "frame": 2500,
+   "note": "lion:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.367,
+   "frame": 2501,
+   "note": "fox:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.4,
+   "frame": 2502,
+   "note": "elephant:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.433,
+   "frame": 2503,
+   "note": "deer:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.467,
+   "frame": 2504,
+   "note": "sheep:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.467,
+   "frame": 2504,
+   "note": "fox:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.5,
+   "frame": 2505,
+   "note": "lion:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.567,
+   "frame": 2507,
+   "note": "fox:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.6,
+   "frame": 2508,
+   "note": "sheep:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.6,
+   "frame": 2508,
+   "note": "deer:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.667,
+   "frame": 2510,
+   "note": "lion:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.667,
+   "frame": 2510,
+   "note": "fox:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.7,
+   "frame": 2511,
+   "note": "elephant:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.733,
+   "frame": 2512,
+   "note": "sheep:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.733,
+   "frame": 2512,
+   "note": "deer:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.767,
+   "frame": 2513,
+   "note": "fox:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.8,
+   "frame": 2514,
+   "note": "lion:frontNear"
+  },
+  {
+   "kind": "hop",
+   "at": 83.8,
+   "frame": 2514,
+   "note": "conejo"
+  },
+  {
+   "kind": "step",
+   "at": 83.867,
+   "frame": 2516,
+   "note": "fox:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 83.9,
+   "frame": 2517,
+   "note": "sheep:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.9,
+   "frame": 2517,
+   "note": "deer:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.967,
+   "frame": 2519,
+   "note": "lion:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 83.967,
+   "frame": 2519,
+   "note": "fox:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84,
+   "frame": 2520,
+   "note": "elephant:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.033,
+   "frame": 2521,
+   "note": "deer:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.067,
+   "frame": 2522,
+   "note": "fox:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.133,
+   "frame": 2524,
+   "note": "lion:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.167,
+   "frame": 2525,
+   "note": "deer:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.167,
+   "frame": 2525,
+   "note": "fox:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.267,
+   "frame": 2528,
+   "note": "fox:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.3,
+   "frame": 2529,
+   "note": "sheep:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.3,
+   "frame": 2529,
+   "note": "lion:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.3,
+   "frame": 2529,
+   "note": "elephant:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.333,
+   "frame": 2530,
+   "note": "deer:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.367,
+   "frame": 2531,
+   "note": "fox:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.433,
+   "frame": 2533,
+   "note": "lion:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.467,
+   "frame": 2534,
+   "note": "fox:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.533,
+   "frame": 2536,
+   "note": "deer:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.533,
+   "frame": 2536,
+   "note": "fox:hindNear"
+  },
+  {
+   "kind": "hop",
+   "at": 84.533,
+   "frame": 2536,
+   "note": "conejo"
+  },
+  {
+   "kind": "step",
+   "at": 84.6,
+   "frame": 2538,
+   "note": "lion:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.6,
+   "frame": 2538,
+   "note": "elephant:frontFar"
+  },
+  {
+   "kind": "wings",
+   "at": 84.613,
+   "frame": 2538,
+   "note": "aleteo y llegada"
+  },
+  {
+   "kind": "step",
+   "at": 84.633,
+   "frame": 2539,
+   "note": "fox:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.767,
+   "frame": 2543,
+   "note": "lion:frontFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.767,
+   "frame": 2543,
+   "note": "fox:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.9,
+   "frame": 2547,
+   "note": "fox:frontNear"
+  },
+  {
+   "kind": "step",
+   "at": 84.9,
+   "frame": 2547,
+   "note": "elephant:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.933,
+   "frame": 2548,
+   "note": "lion:hindFar"
+  },
+  {
+   "kind": "step",
+   "at": 84.967,
+   "frame": 2549,
+   "note": "deer:hindNear"
+  },
+  {
+   "kind": "wings",
+   "at": 85.013,
+   "frame": 2550,
+   "note": "aleteo y llegada"
+  },
+  {
+   "kind": "step",
+   "at": 85.133,
+   "frame": 2554,
+   "note": "lion:frontNear"
+  },
+  {
+   "kind": "animal",
+   "at": 85.167,
+   "frame": 2555,
+   "note": "balido lejano"
+  },
+  {
+   "kind": "step",
+   "at": 85.233,
+   "frame": 2557,
+   "note": "fox:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 85.267,
+   "frame": 2558,
+   "note": "elephant:frontNear"
+  },
+  {
+   "kind": "hop",
+   "at": 85.267,
+   "frame": 2558,
+   "note": "conejo"
+  },
+  {
+   "kind": "wings",
+   "at": 85.513,
+   "frame": 2565,
+   "note": "aleteo y llegada"
+  },
+  {
+   "kind": "step",
+   "at": 85.633,
+   "frame": 2569,
+   "note": "lion:hindNear"
+  },
+  {
+   "kind": "step",
+   "at": 86.067,
+   "frame": 2582,
+   "note": "elephant:hindNear"
+  },
+  {
+   "kind": "naming",
+   "at": 86.133,
+   "frame": 2584,
+   "note": "reciben nombre"
+  },
+  {
+   "kind": "naming",
+   "at": 86.467,
+   "frame": 2594,
+   "note": "reciben nombre"
+  },
+  {
+   "kind": "naming",
+   "at": 86.8,
+   "frame": 2604,
+   "note": "reciben nombre"
+  },
+  {
+   "kind": "hop",
+   "at": 88,
+   "frame": 2640,
+   "note": "conejo"
+  },
+  {
+   "kind": "sleep-breath",
+   "at": 93.533,
+   "frame": 2806,
+   "note": "respiración dormida"
+  },
+  {
+   "kind": "light",
+   "at": 95.133,
+   "frame": 2854,
+   "note": "una cinta de luz"
+  },
+  {
+   "kind": "whoosh",
+   "at": 95.933,
+   "frame": 2878,
+   "note": "la luz se entreteje"
+  },
+  {
+   "kind": "sleep-breath",
+   "at": 95.997,
+   "frame": 2880,
+   "note": "respiración dormida"
+  },
+  {
+   "kind": "chime",
+   "at": 97.567,
+   "frame": 2927,
+   "note": "la presentó ante él"
+  },
+  {
+   "kind": "step",
+   "at": 106.067,
+   "frame": 3182,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 106.733,
+   "frame": 3202,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 107.4,
+   "frame": 3222,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 108.067,
+   "frame": 3242,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 108.767,
+   "frame": 3263,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "merge",
+   "at": 109.367,
+   "frame": 3281,
+   "note": "los dos hilos se unen"
+  },
+  {
+   "kind": "step",
+   "at": 109.433,
+   "frame": 3283,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 110.133,
+   "frame": 3304,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "step",
+   "at": 111.633,
+   "frame": 3349,
+   "note": "pareja sobre la hierba"
+  },
+  {
+   "kind": "recap",
+   "at": 116.867,
+   "frame": 3506,
+   "note": "punto 1"
+  },
+  {
+   "kind": "recap",
+   "at": 118.767,
+   "frame": 3563,
+   "note": "punto 2"
+  },
+  {
+   "kind": "recap",
+   "at": 121.333,
+   "frame": 3640,
+   "note": "punto 3"
+  },
+  {
+   "kind": "whoosh",
+   "at": 125.467,
+   "frame": 3764,
+   "note": "ráfaga antes de la prueba"
+  },
+  {
+   "kind": "card",
+   "at": 126.933,
+   "frame": 3808,
+   "note": "tarjeta Génesis 3"
+  },
+  {
+   "kind": "whoosh",
+   "at": 129.85,
+   "frame": 3896,
+   "note": "fundido a negro"
+  }
+ ]
+}
