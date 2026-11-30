@@ -14,35 +14,53 @@ export const GREENS: Record<'forest' | 'meadow' | 'olive' | 'deep' | 'dawn' | 'd
   night: ['#081a28', '#0f2936', '#193c44', '#37605c'],
 };
 
-/** A leaf cluster is drawn as one blob plus three merged leaf paths: dense and cheap. */
-const clusterCache = new Map<string, string[]>();
-function clusterPaths(rx: number, ry: number, seed: number, leaf: number): string[] {
+/**
+ * A leaf cluster with volume: a shadow mass, a mid-tone mass and a lit cap (light from the upper
+ * left), then leaves concentrated on the rim so the silhouette breaks up like real foliage.
+ * Leaf paths are merged per tone: dense and cheap.
+ */
+interface Cluster {
+  masses: [string, string, string];
+  leaves: [string, string, string, string];
+}
+const clusterCache = new Map<string, Cluster>();
+function clusterPaths(rx: number, ry: number, seed: number, leaf: number): Cluster {
   const key = `${n(rx)}|${n(ry)}|${seed}|${n(leaf)}`;
   const cached = clusterCache.get(key);
   if (cached) return cached;
-  const out = [blob(0, 0, rx * 0.93, ry * 0.9, seed, 0.2), '', '', ''];
-  const count = Math.round(clamp((rx * ry) / (leaf * leaf * 0.8), 18, 54));
+  const out: Cluster = {
+    masses: [
+      blob(rx * 0.03, ry * 0.05, rx * 0.93, ry * 0.9, seed, 0.2),
+      blob(-rx * 0.08, -ry * 0.1, rx * 0.8, ry * 0.74, seed + 31, 0.22),
+      blob(-rx * 0.24, -ry * 0.32, rx * 0.46, ry * 0.4, seed + 57, 0.26, 11),
+    ],
+    leaves: ['', '', '', ''],
+  };
+  const count = Math.round(clamp((rx * ry) / (leaf * leaf * 0.7), 20, 64));
   for (let i = 0; i < count; i++) {
     const a = hash(seed * 11 + i * 3.7) * TAU;
-    const r = Math.sqrt(hash(seed * 5 + i * 9.1)) * 1.02;
+    const r = 0.5 + Math.sqrt(hash(seed * 5 + i * 9.1)) * 0.55;
     const x = Math.cos(a) * rx * r, y = Math.sin(a) * ry * r;
-    // Light comes from the upper left: leaves there take the brighter tones.
-    const light = clamp(0.5 - (y / ry) * 0.55 - (x / rx) * 0.2 + (hash(seed + i * 17) - 0.5) * 0.5);
-    const tone = light > 0.74 ? 3 : light > 0.46 ? 2 : 1;
-    const angle = a * 0.55 + 0.9 + (hash(seed * 2 + i) - 0.5) * 1.6;
-    out[tone] += leafPath(x, y, leaf * (0.75 + hash(i * 5 + seed) * 0.55), angle);
+    const light = clamp(0.5 - (y / ry) * 0.6 - (x / rx) * 0.25 + (hash(seed + i * 17) - 0.5) * 0.35);
+    // the brightest leaves stay inside the silhouette, so the rim never looks like confetti
+    const tone = light > 0.78 && r < 0.88 ? 3 : light > 0.5 ? 2 : light > 0.26 ? 1 : 0;
+    const angle = a + (hash(seed * 2 + i) - 0.5) * 1.1;
+    out.leaves[tone] += leafPath(x, y, leaf * (0.75 + hash(i * 5 + seed) * 0.5), angle);
   }
   clusterCache.set(key, out);
   return out;
 }
 
 export const LeafCluster: React.FC<{x: number; y: number; rx: number; ry: number; seed: number; tones: Tones; frame: number; leaf?: number; calm?: number}> = ({x, y, rx, ry, seed, tones, frame, leaf = 17, calm = 0}) => {
-  const paths = clusterPaths(rx, ry, seed, leaf);
+  const c = clusterPaths(rx, ry, seed, leaf);
   const w = wind(frame + seed * 17, x, calm);
   return (
     <g transform={`translate(${n(x + w * 1.9)} ${n(y + Math.sin(frame * 0.05 + seed) * 0.8 * (1 - calm))}) rotate(${n(w * 0.9)})`}>
-      {paths.map((d, i) => (
-        <path key={i} d={d} fill={tones[i]} />
+      {c.masses.map((d, i) => (
+        <path key={'m' + i} d={d} fill={tones[i]} />
+      ))}
+      {c.leaves.map((d, i) => (
+        <path key={'l' + i} d={d} fill={tones[i]} />
       ))}
     </g>
   );
@@ -154,69 +172,85 @@ export const Palm: React.FC<{x: number; y: number; size: number; frame: number; 
   );
 };
 
-/** Tree of life: wide, symmetrical, golden light, flowing roots. */
+/**
+ * Tree of life: broad and symmetrical, a warm trunk that flares into buttress roots, branches
+ * that grow out of the trunk into a lit dome, and golden fruit hanging under the leaves.
+ */
 export const TreeOfLife: React.FC<{uid: string; x: number; y: number; size: number; frame: number; light?: number; reveal?: number}> = ({uid, x, y, size, frame, light = 1, reveal = 1}) => {
   if (reveal <= 0.001) return null;
-  const tones: Tones = ['#2c5740', '#4b7f4c', '#8cab55', '#e8d37a'];
-  const pulse = 0.5 + 0.5 * Math.sin(frame * 0.045);
+  const tones: Tones = ['#1d4631', '#2d6642', '#4f8c4d', '#a9cc72'];
+  const pulse = 0.5 + 0.5 * Math.sin(frame * 0.04);
+  // back row first, then the front: a dome that reads as one crown
   const clusters: [number, number, number, number][] = [
-    [-150, -262, 78, 46], [150, -262, 78, 46], [-104, -322, 82, 54], [104, -322, 82, 54], [0, -378, 98, 62],
-    [-66, -262, 82, 52], [66, -262, 82, 52], [0, -308, 98, 62], [-54, -362, 64, 44], [54, -362, 64, 44],
+    [-118, -330, 84, 56], [118, -330, 84, 56], [0, -392, 104, 66], [-56, -360, 80, 56], [58, -362, 80, 56],
+    [-178, -262, 72, 46], [178, -262, 72, 46], [-102, -270, 90, 56], [104, -270, 90, 56], [0, -300, 112, 66],
+    [-44, -238, 80, 44], [48, -236, 80, 44],
   ];
+  const fruits: Pt[] = [[-196, -232], [-150, -222], [-98, -226], [-44, -204], [10, -214], [62, -204], [112, -226], [160, -222], [204, -236], [-128, -294], [134, -296], [-4, -262], [-76, -312], [80, -316]];
+  const branch = (points: Pt[], widths: number[]) => <path d={ribbon(points, widths, 22)} fill={`url(#${uid}-lifeBark)`} />;
   return (
     <g data-set="tree-of-life" transform={`translate(${n(x)} ${n(y)}) scale(${n(size * 1000) / 1000})`} opacity={n(clamp(reveal * 1.8))}>
       <defs>
         <radialGradient id={`${uid}-lifeHalo`}>
-          <stop offset="0" stopColor="#ffeab0" stopOpacity=".78" />
-          <stop offset=".5" stopColor="#f4c66f" stopOpacity=".24" />
+          <stop offset="0" stopColor="#ffe6a3" stopOpacity=".62" />
+          <stop offset=".5" stopColor="#f4c66f" stopOpacity=".18" />
           <stop offset="1" stopColor="#f4c66f" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${uid}-lifeBark`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#e2bd7d" />
-          <stop offset=".45" stopColor="#a98558" />
-          <stop offset="1" stopColor="#5d4a35" />
+          <stop offset="0" stopColor="#c9a172" />
+          <stop offset=".38" stopColor="#9a7650" />
+          <stop offset="1" stopColor="#4d3b2b" />
         </linearGradient>
+        <radialGradient id={`${uid}-lifeFruit`} cx=".35" cy=".3" r=".75">
+          <stop offset="0" stopColor="#fff3c2" />
+          <stop offset=".45" stopColor="#f5c55a" />
+          <stop offset="1" stopColor="#c27f2a" />
+        </radialGradient>
       </defs>
-      <ellipse cy="-290" rx="330" ry="260" fill={`url(#${uid}-lifeHalo)`} opacity={n(light * (0.66 + pulse * 0.14))} />
-      <ellipse cy="8" rx="190" ry="24" fill="#ffe6a6" opacity={n(0.16 * light)} />
-      <ellipse cy="8" rx="140" ry="17" fill="#07251f" opacity=".3" />
-      {[-1, 1].map((s) => (
-        <g key={s}>
-          <path d={ribbon([[s * 8, -52], [s * 44, -8], [s * 96, 6], [s * 156, 16]], [30, 20, 9, 1], 20)} fill={`url(#${uid}-lifeBark)`} />
-          <path d={ribbon([[s * 6, -30], [s * 20, 2], [s * 46, 22], [s * 74, 30]], [20, 12, 6, 1], 16)} fill={`url(#${uid}-lifeBark)`} />
+      <ellipse cy="-300" rx="340" ry="250" fill={`url(#${uid}-lifeHalo)`} opacity={n(light * (0.6 + pulse * 0.12))} />
+      <ellipse cy="6" rx="170" ry="20" fill="#07251f" opacity=".32" />
+      {/* branches grow from inside the trunk, so no cut end is ever visible */}
+      {branch([[-6, -150], [-48, -214], [-112, -252], [-176, -262]], [30, 20, 11, 4])}
+      {branch([[6, -150], [50, -214], [114, -252], [178, -262]], [30, 20, 11, 4])}
+      {branch([[-4, -190], [-30, -262], [-66, -320], [-112, -340]], [24, 15, 8, 3])}
+      {branch([[4, -190], [32, -262], [68, -320], [114, -340]], [24, 15, 8, 3])}
+      {branch([[0, -200], [-4, -280], [2, -350], [0, -400]], [26, 16, 9, 3])}
+      {/* buttress roots */}
+      {[-1, 1].map((s2) => (
+        <g key={s2}>
+          {branch([[s2 * 10, -70], [s2 * 46, -20], [s2 * 104, 2], [s2 * 168, 10]], [40, 24, 9, 1])}
+          {branch([[s2 * 6, -40], [s2 * 26, -6], [s2 * 58, 12], [s2 * 92, 18]], [24, 14, 6, 1])}
         </g>
       ))}
-      <path d={ribbon([[0, 16], [0, -80], [0, -160], [0, -250]], [84, 44, 38, 24], 22)} fill={`url(#${uid}-lifeBark)`} />
-      {[-1, 1].map((s) => (
-        <path key={s} d={ribbon([[s * 6, -150], [s * 44, -210], [s * 100, -244], [s * 152, -266]], [27, 18, 10, 4], 20)} fill={`url(#${uid}-lifeBark)`} />
-      ))}
-      <path d={ribbon([[0, -190], [-26, -262], [-62, -314], [-96, -334]], [20, 13, 8, 3], 18)} fill={`url(#${uid}-lifeBark)`} />
-      <path d={ribbon([[0, -190], [28, -262], [62, -314], [98, -334]], [20, 13, 8, 3], 18)} fill={`url(#${uid}-lifeBark)`} />
-      <path d="M-14 -8C-24 -70 -4 -112 -13 -178M10 -26C22 -84 2 -132 9 -214" fill="none" stroke="#ffe5a8" strokeWidth="2.6" opacity={n(0.35 + 0.4 * light * pulse)} strokeLinecap="round" />
+      {branch([[0, 14], [-4, -70], [3, -150], [0, -214]], [104, 64, 50, 34])}
+      <g fill="none" stroke="#5e4630" strokeLinecap="round" opacity=".42" strokeWidth="2.4">
+        <path d="M-22 -10C-30 -60 -18 -110 -24 -170" />
+        <path d="M14 -16C24 -70 12 -120 18 -186" />
+        <path d="M-2 -40C2 -90 -6 -130 0 -176" opacity=".6" />
+      </g>
       <g transform={`translate(0 -250) scale(${n(springStep(clamp(reveal), 0.07) * 1000) / 1000}) translate(0 250)`}>
         {clusters.map(([cx, cy, rx, ry], i) => (
-          <LeafCluster key={i} x={cx} y={cy} rx={rx} ry={ry} seed={700 + i} tones={tones} frame={frame} leaf={19} calm={0.25} />
+          <LeafCluster key={i} x={cx} y={cy} rx={rx} ry={ry} seed={700 + i} tones={tones} frame={frame} leaf={17} calm={0.3} />
         ))}
-        {Array.from({length: 34}, (_, i) => {
-          const c = clusters[i % clusters.length];
-          const fx = c[0] + (hash(i * 5 + 2) - 0.5) * c[2] * 1.5;
-          const fy = c[1] + (hash(i * 7 + 9) - 0.5) * c[3] * 1.4;
-          const twinkle = 0.55 + 0.45 * Math.sin(frame * 0.07 + i * 2.1);
+        {fruits.map(([fx, fy], i) => {
+          const sway = wind(frame + i * 19, fx, 0.4) * 1.6;
           return (
-            <g key={i} transform={`translate(${n(fx)} ${n(fy)})`} opacity={n(light)}>
-              <circle r={n(9 + twinkle * 4)} fill="#ffe8a8" opacity={n(0.2 * twinkle)} />
-              <circle r={i % 3 ? 2.6 : 4.2} fill="#fff4c8" opacity={n(0.6 + 0.4 * twinkle)} />
+            <g key={i} transform={`translate(${n(fx + sway)} ${n(fy)})`}>
+              <circle r="15" fill="#ffe7a0" opacity={n(light * (0.12 + 0.06 * Math.sin(frame * 0.06 + i * 1.7)))} />
+              <path d="M0 -11Q1 -16 4 -19" stroke="#4f5a34" strokeWidth="2" fill="none" />
+              <circle r="8" fill={`url(#${uid}-lifeFruit)`} />
+              <path d="M-4 -3Q-3 -6 0 -6" stroke="#fffbe6" strokeWidth="1.8" fill="none" strokeLinecap="round" />
             </g>
           );
         })}
       </g>
-      {Array.from({length: 22}, (_, i) => {
-        const period = 150 + hash(i + 3) * 120;
+      {Array.from({length: 14}, (_, i) => {
+        const period = 170 + hash(i + 3) * 120;
         const u = ((frame + hash(i + 8) * period) % period) / period;
         return (
           <circle
-            key={i} cx={n((hash(i + 19) - 0.5) * 340 + Math.sin(u * TAU + i) * 18)} cy={n(-20 - u * 410)}
-            r={n(1.4 + hash(i) * 2.2)} fill="#ffefb8" opacity={n(Math.sin(Math.PI * u) * 0.78 * light * reveal)}
+            key={i} cx={n((hash(i + 19) - 0.5) * 380 + Math.sin(u * TAU + i) * 16)} cy={n(-120 - u * 330)}
+            r={n(1.4 + hash(i) * 1.8)} fill="#fff1c0" opacity={n(Math.sin(Math.PI * u) * 0.6 * light * reveal)}
           />
         );
       })}
@@ -227,7 +261,7 @@ export const TreeOfLife: React.FC<{uid: string; x: number; y: number; size: numb
 /** A slender hanging cluster. Deliberately unlike any known fruit: Genesis names no species. */
 export const KnowledgeFruit: React.FC<{glow: number}> = ({glow}) => (
   <g data-fruit="unidentified">
-    <circle cy="17" r="24" fill="#d8a6ff" opacity={n(glow * 0.2)} />
+    <circle cy="12" r="14" fill="#d8a6ff" opacity={n(glow * 0.12)} />
     <path d="M0 -9Q-2 0 0 6" stroke="#8f8362" strokeWidth="2" fill="none" />
     {[[-5.5, 6, 18], [5.5, 9, -16], [0, 16, 0]].map(([fx, fy, rot], i) => (
       <g key={i} transform={`translate(${fx} ${fy}) rotate(${rot})`}>
@@ -241,8 +275,8 @@ export const KnowledgeFruit: React.FC<{glow: number}> = ({glow}) => (
 /** Tree of the knowledge of good and evil: two twisted trunks, deep teal and plum crown. */
 export const TreeOfKnowledge: React.FC<{uid: string; x: number; y: number; size: number; frame: number; light?: number; reveal?: number; calm?: number}> = ({uid, x, y, size, frame, light = 1, reveal = 1, calm = 0}) => {
   if (reveal <= 0.001) return null;
-  const teal: Tones = ['#0c2c36', '#16444a', '#28605c', '#6f9c8a'];
-  const plum: Tones = ['#1f2140', '#34315a', '#534776', '#a58ab0'];
+  const teal: Tones = ['#0b2a33', '#174a4c', '#2d6a62', '#7fae98'];
+  const plum: Tones = ['#1c1d3c', '#33305a', '#57497c', '#b496c2'];
   const clusters: [number, number, number, number, number][] = [
     [-158, -238, 70, 38, 0], [-118, -302, 78, 48, 1], [-34, -352, 90, 56, 0], [70, -366, 76, 48, 1], [142, -306, 80, 52, 0],
     [172, -232, 62, 36, 1], [-62, -272, 82, 50, 1], [52, -290, 90, 56, 0], [106, -246, 70, 40, 0], [-12, -234, 72, 40, 1],
@@ -264,13 +298,13 @@ export const TreeOfKnowledge: React.FC<{uid: string; x: number; y: number; size:
       </defs>
       <ellipse cy="-280" rx="320" ry="240" fill={`url(#${uid}-knowHalo)`} opacity={n(light * (0.75 + 0.12 * Math.sin(frame * 0.03)))} />
       <ellipse cy="8" rx="145" ry="18" fill="#04131c" opacity=".38" />
+      {[-1, 1].map((s) => (
+        <path key={s} d={ribbon([[s * 14, -40], [s * 52, 0], [s * 104, 12], [s * 152, 20]], [34, 18, 7, 1], 16)} fill={`url(#${uid}-knowBark)`} />
+      ))}
       <path d={ribbon([[-34, 14], [-18, -56], [26, -108], [-4, -178], [-62, -244], [-112, -262]], [52, 30, 27, 23, 14, 6], 34)} fill={`url(#${uid}-knowBark)`} />
       <path d={ribbon([[36, 14], [20, -54], [-26, -112], [6, -176], [64, -248], [128, -276]], [50, 29, 26, 22, 13, 5], 34)} fill={`url(#${uid}-knowBark)`} />
       <path d={ribbon([[2, -170], [-8, -236], [-30, -298], [-24, -346]], [22, 14, 9, 3], 18)} fill={`url(#${uid}-knowBark)`} />
       <path d="M-28 4C-12 -48 30 -90 12 -128M30 -2C16 -52 -24 -96 -14 -136" fill="none" stroke="#d7c3cf" strokeWidth="2.2" opacity=".35" strokeLinecap="round" />
-      {[-1, 1].map((s) => (
-        <path key={s} d={ribbon([[s * 30, -4], [s * 72, 10], [s * 118, 14], [s * 150, 24]], [22, 13, 7, 1], 16)} fill={`url(#${uid}-knowBark)`} />
-      ))}
       <g transform={`translate(0 -250) scale(${n(springStep(clamp(reveal), 0.07) * 1000) / 1000}) translate(0 250)`}>
         {clusters.map(([cx, cy, rx, ry, kind], i) => (
           <LeafCluster key={i} x={cx} y={cy} rx={rx} ry={ry} seed={900 + i} tones={kind ? plum : teal} frame={frame} leaf={18} calm={calm} />
@@ -445,20 +479,19 @@ export const Shrub: React.FC<{x: number; y: number; width: number; height: numbe
 };
 
 /**
- * Natural coverage for a figure: a leafy base crowned by broad leaves, so the edge reads as
- * vegetation rather than a clipped hedge. `height` is the level it reliably hides.
+ * Natural coverage for a figure: a leafy shrub with volume reaching the full `height`, a few broad
+ * leaves breaking its outline, and tall grass and flowers in front. Varied by seed so no two
+ * scenes show the same bush.
  */
 export const Cover: React.FC<{x: number; y: number; width: number; height: number; frame: number; seed: number; tones?: Tones; flower?: string; calm?: number}> = ({x, y, width, height, frame, seed, tones = GREENS.meadow, flower, calm = 0}) => {
-  const light: Tones = [tones[1], tones[2], tones[2], tones[3]];
-  const size = height / 182;
+  const lean = (hash(seed + 3) - 0.5) * 0.5;
   return (
     <g data-set="cover">
-      <BroadLeaves x={x - width * 0.2} y={y} size={size * 0.96} frame={frame} seed={seed + 1} tones={tones} count={6} spread={0.95} />
-      <BroadLeaves x={x + width * 0.2} y={y} size={size * 0.9} frame={frame} seed={seed + 2} tones={light} count={6} spread={1.05} />
-      <BroadLeaves x={x} y={y} size={size * 1.07} frame={frame} seed={seed + 3} tones={tones} count={5} spread={0.62} />
-      <Shrub x={x} y={y} width={width * 0.94} height={height * 0.7} frame={frame} seed={seed} tones={light} flower={flower} calm={calm} />
-      <BroadLeaves x={x - width * 0.12} y={y + 4} size={size * 0.62} frame={frame} seed={seed + 4} tones={light} count={7} spread={2} />
-      <BroadLeaves x={x + width * 0.16} y={y + 6} size={size * 0.54} frame={frame} seed={seed + 5} tones={tones} count={6} spread={2.1} />
+      <Fern x={x - width * (0.26 + lean * 0.2)} y={y} size={height / 150} frame={frame} seed={seed + 7} tones={tones} />
+      <Shrub x={x} y={y} width={width} height={height} frame={frame} seed={seed} tones={tones} flower={flower} calm={calm} />
+      <BroadLeaves x={x + width * (0.24 + lean * 0.3)} y={y + 4} size={height / 250} frame={frame} seed={seed + 2} tones={tones} count={5} spread={1.3} />
+      <Grass x={x - width * 0.05} y={y + 2} height={height * 0.42} spread={width * 1.05} blades={Math.round(26 + width / 10)} frame={frame} seed={seed + 5} color={tones[1]} light={tones[3]} calm={calm} />
+      {flower && <Flowers x={x - width * 0.45} y={y - 10} width={width * 0.9} depth={14} count={9} frame={frame} seed={seed + 9} colors={[flower, "#fff3d6", "#f0c9d4"]} />}
     </g>
   );
 };

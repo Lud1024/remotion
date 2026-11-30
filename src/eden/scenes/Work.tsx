@@ -53,20 +53,30 @@ export const WorkAndWord: React.FC<SceneProps> = ({uid, f, W, H, vertical}) => {
     gripR: lerp(0.34 + dig * 0.4, 0.12, protect),
   };
 
-  // Standing: reach for an ordinary fruit, bring it down, then turn towards the other tree.
-  const reach = ramp(f, M.comer - 20, M.comer + 6, easeInOut);
-  const take = ramp(f, M.comer + 8, M.todos + 14, easeInOut);
-  const turnRight = ramp(f, M.excepto - 6, M.excepto + 32, easeInOut);
-  const lower = ramp(f, M.advirtio - 4, M.advirtio + 34, easeInOut);
+  /*
+   * Standing, acted in four clear beats. He faces the fruit tree (left) the whole time, so his
+   * arms never swap layers; the hand always stays on the tree's side of the body and the elbow
+   * hangs below the shoulder. Only the head turns towards the other tree.
+   *   1 «Podía comer»  reach up and pick   2 «de todos»  look at the fruit in front of the chest
+   *   3 «excepto»      lower it to the side, look over the shoulder   4 «moriría»  head lowers
+   */
+  const reach = ramp(f, M.comer - 22, M.comer + 4, easeInOut);
+  const take = ramp(f, M.comer + 9, M.todos + 6, easeInOut);
+  const lower = ramp(f, M.excepto - 10, M.excepto + 22, easeInOut);
+  const glance = ramp(f, M.excepto - 4, M.excepto + 26, easeInOut);
+  const settle = ramp(f, M.advirtio - 6, M.moriria, easeInOut);
   const pick: [number, number] = [-150, -368];
-  const keep: [number, number] = [-62, -300];
-  const down: [number, number] = [-88, -220];
+  const keep: [number, number] = [-113, -318];
+  const down: [number, number] = [-74, -214];
   const between = (a: [number, number], b: [number, number], t: number): [number, number] => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-  const holding = between(between(between([-78, -208], pick, reach), keep, take), down, lower);
+  // the hand travels on an arc (up and out, never straight through the body)
+  const arc = Math.sin(Math.PI * take) * 10 - Math.sin(Math.PI * lower) * 8;
+  const path = between(between(between([-70, -210], pick, reach), keep, take), down, lower);
+  const holding: [number, number] = [path[0] - Math.abs(arc), path[1] - arc * 0.4];
   const standing = pose({
-    turn: lerp(-0.55, 0.72, turnRight), tilt: lerp(-5, 3, lower), torso: -3 * reach * (1 - take),
-    handL: holding, elbowL: -1, wristL: lerp(lerp(96, -150, reach), -20, take), gripL: lerp(0.15, 0.72, ramp(f, M.comer + 2, M.comer + 9)),
-    handR: [lerp(72, 66, turnRight), -206],
+    turn: lerp(-0.55, -0.36, glance), tilt: -5 * reach * (1 - take) + 4 * settle, torso: -2.5 * reach * (1 - take) + 1.5 * settle,
+    handL: holding, elbowL: -1, wristL: lerp(lerp(lerp(96, -150, reach), -140, take), 104, lower), gripL: lerp(0.15, 0.7, ramp(f, M.comer + 1, M.comer + 8)),
+    handR: [70, -206], wristR: 88,
   });
   const body = rise > 0 ? mixPose(working, standing, rise) : mixPose(RESTING, working, getUp);
   const x = lerp(ax, standX, rise);
@@ -78,7 +88,7 @@ export const WorkAndWord: React.FC<SceneProps> = ({uid, f, W, H, vertical}) => {
   const picked = f >= M.comer + 7;
 
   const shot = {
-    x: track(f, [[start, ax - W / 2 + 40], [M.disfrutar, ax - W / 2 + 70], [M.responsabilidad + 20, ax - W / 2 + 120], [M.guardar + 30, ax - W / 2 + 150], [M.instruccion + 34, 0], [M.excepto - 10, -W * 0.012], [M.excepto + 52, vertical ? W * 0.015 : W * 0.075], [M.advirtio + 40, vertical ? W * 0.02 : W * 0.085], [end + 20, vertical ? W * 0.02 : W * 0.095]]),
+    x: track(f, [[start, ax - W / 2 + 40], [M.disfrutar, ax - W / 2 + 70], [M.responsabilidad + 20, ax - W / 2 + 120], [M.guardar + 30, ax - W / 2 + 150], [M.instruccion + 34, 0], [M.excepto - 10, -W * 0.012], [M.excepto + 52, vertical ? W * 0.015 : W * 0.045], [M.advirtio + 40, vertical ? W * 0.02 : W * 0.05], [end + 20, vertical ? W * 0.02 : W * 0.05]]),
     y: track(f, [[start, 18], [M.responsabilidad + 20, 38], [M.guardar + 30, 46], [M.instruccion + 34, 0], [M.excepto + 52, -H * 0.016], [end + 20, -H * 0.026]]),
     zoom: track(f, [[start, 1.1], [M.disfrutar + 20, 1.16], [M.responsabilidad + 26, 1.32], [M.guardar + 34, 1.42], [M.instruccion + 40, 1.04], [M.excepto - 10, 1.06], [M.excepto + 56, vertical ? 1.04 : 1.15], [end + 20, vertical ? 1.07 : 1.27]]),
   };
@@ -93,9 +103,10 @@ export const WorkAndWord: React.FC<SceneProps> = ({uid, f, W, H, vertical}) => {
 
   const face = rise > 0.5
     ? {
+        turn: lerp(-0.45, 0.5, glance),
         smile: track(f, [[M.comer - 14, 0.75], [M.todos + 10, 1], [M.excepto + 20, 0.2], [M.advirtio + 20, -0.15]]),
-        gazeX: track(f, [[M.comer - 24, -0.2], [M.comer - 8, -1], [M.todos + 6, -0.5], [M.excepto, -0.4], [M.excepto + 18, 1]]),
-        gazeY: track(f, [[M.comer - 8, -0.8], [M.todos + 6, 0.3], [M.excepto + 24, -0.35], [M.moriria - 14, -0.35], [M.moriria + 20, 0.9]]),
+        gazeX: track(f, [[M.comer - 24, -0.2], [M.comer - 8, -1], [M.todos - 4, -0.8], [M.excepto - 4, -0.6], [M.excepto + 18, 1]]),
+        gazeY: track(f, [[M.comer - 8, -0.8], [M.comer + 12, 0.5], [M.todos + 10, 0.5], [M.excepto + 24, -0.3], [M.moriria - 14, -0.3], [M.moriria + 20, 0.9]]),
         brow: track(f, [[M.comer - 14, 0.4], [M.todos, 0.5], [M.excepto + 20, 0.2], [M.advirtio + 20, -0.15]]),
         browTilt: track(f, [[M.excepto, 0], [M.advirtio + 24, 0.55]]),
       }
