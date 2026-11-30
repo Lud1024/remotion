@@ -57,7 +57,7 @@ export interface Expression{
  mouthOpen:number;mouthWide:number;
  blush:number;
 }
-export type ExprName='calm'|'happy'|'wow'|'thoughtful'|'listening'|'joy'|'tender';
+export type ExprName='calm'|'happy'|'wow'|'thoughtful'|'listening'|'joy'|'tender'|'curious'|'serious';
 export const EXPR:Record<ExprName,Expression>={
  calm:      {browL:1, browR:1, browTilt:0,eyeOpen:1,   squint:0,  smile:.55,mouthOpen:0,  mouthWide:.1,blush:.55},
  happy:     {browL:3, browR:3, browTilt:1,eyeOpen:.98, squint:.35,smile:1,  mouthOpen:.55,mouthWide:.7, blush:.8},
@@ -66,6 +66,8 @@ export const EXPR:Record<ExprName,Expression>={
  thoughtful:{browL:7, browR:0, browTilt:5,eyeOpen:.9,  squint:.1, smile:.08,mouthOpen:0,  mouthWide:-.2,blush:.45},
  listening: {browL:4, browR:4, browTilt:2,eyeOpen:1.05,squint:0,  smile:.6, mouthOpen:0,  mouthWide:.2, blush:.65},
  tender:    {browL:2, browR:2, browTilt:4,eyeOpen:.96, squint:.2, smile:.75,mouthOpen:0,  mouthWide:.3, blush:.9},
+ curious:   {browL:9, browR:3, browTilt:2,eyeOpen:1.08,squint:0,  smile:.55,mouthOpen:0,  mouthWide:.05,blush:.55},
+ serious:   {browL:-1,browR:-1,browTilt:3,eyeOpen:.95, squint:.08,smile:.02,mouthOpen:0,  mouthWide:-.05,blush:.3},
 };
 export const EXPR_KEYS=Object.keys(EXPR.calm) as (keyof Expression)[];
 export const mixExpr=(a:Expression,b:Expression,t:number):Expression=>{
@@ -74,8 +76,12 @@ export const mixExpr=(a:Expression,b:Expression,t:number):Expression=>{
 /* -------------------------------------------------------------------------------------- */
 /* The ten base states                                                                     */
 /* -------------------------------------------------------------------------------------- */
-export type GestureName='idle'|'greeting'|'talking'|'explaining'|'pointing'|'surprised'|'happy'|'thoughtful'|'celebrating'|'listening';
-export const GESTURE_NAMES:GestureName[]=['idle','greeting','talking','explaining','pointing','surprised','happy','thoughtful','celebrating','listening'];
+export type GestureName='idle'|'greeting'|'talking'|'explaining'|'pointing'|'surprised'|'happy'|'thoughtful'|'celebrating'|'listening'|'countOne'|'countTwo'|'countThree';
+export const GESTURE_NAMES:GestureName[]=['idle','greeting','talking','explaining','pointing','surprised','happy','thoughtful','celebrating','listening','countOne','countTwo','countThree'];
+
+/** Right hand raised beside the head, palm to the viewer, showing a number with the glove. */
+const counting=(curls:[number,number,number,number,number],spread:number):Pose=>
+ mk({rSh:-102,rEl:-62,rHand:-177,...fingers('r',curls,spread),lSh:15,lEl:-6,lHand:12,tilt:-3.5,yaw:.08,lean:-1,shrugR:-2});
 
 /** Static (target-independent) poses authored for the RIGHT arm; mirrored on demand. */
 export const BASE_POSES:Record<Exclude<GestureName,'pointing'>,Pose>={
@@ -94,10 +100,15 @@ export const BASE_POSES:Record<Exclude<GestureName,'pointing'>,Pose>={
  thoughtful:mk({rSh:-28,rEl:150,rHand:125,...fingers('r',[.45,.0,.6,.75,.85],.05),lSh:8,lEl:-98,lHand:-90,...fingers('l',RELAX,.1),tilt:-5,lean:-1,pitch:-.12,yaw:-.25}),
  // both arms in a joyful "V", hands open
  celebrating:mk({lSh:152,lEl:12,lHand:178,rSh:-152,rEl:-12,rHand:-178,...fingers('l',OPEN,.95),...fingers('r',OPEN,.95),pitch:-.3,shrugL:-4,shrugR:-4,lean:-1}),
+ // narrative counting: «un detalle», «había dos», the three points of the recap
+ countOne:counting([.8,0,.97,.98,.98],.12),
+ countTwo:counting([.8,0,0,.97,.98],.62),
+ countThree:counting([.86,0,0,0,.97],.55),
  // attentive: weight forward, hands gently clasped low, head tilted
  listening:mk({lSh:14,lEl:-92,lHand:-78,rSh:-14,rEl:92,rHand:78,...fingers('l',[.35,.5,.55,.6,.65],.04),...fingers('r',[.35,.5,.55,.6,.65],.04),tilt:3.6,lean:1.6,pitch:.1}),
 };
 export const DEFAULT_EXPR:Record<GestureName,ExprName>={
+ countOne:'curious',countTwo:'happy',countThree:'happy',
  idle:'calm',greeting:'happy',talking:'happy',explaining:'happy',pointing:'calm',surprised:'wow',
  happy:'happy',thoughtful:'thoughtful',celebrating:'joy',listening:'listening',
 };

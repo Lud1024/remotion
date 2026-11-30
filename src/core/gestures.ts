@@ -21,6 +21,9 @@ export const TIMING:Record<GestureName,Timing>={
  thoughtful: {prep:9, exec:20,hold:70,rec:22,anticip:.03,overshoot:.04},
  celebrating:{prep:5, exec:16,hold:54,rec:18,anticip:.10,overshoot:.12},
  listening:  {prep:9, exec:20,hold:70,rec:20,anticip:.02,overshoot:.03},
+ countOne:   {prep:6, exec:15,hold:40,rec:16,anticip:.07,overshoot:.11},
+ countTwo:   {prep:6, exec:15,hold:40,rec:16,anticip:.07,overshoot:.11},
+ countThree: {prep:6, exec:15,hold:40,rec:16,anticip:.07,overshoot:.11},
 };
 
 export interface Cue{
@@ -72,7 +75,7 @@ function forSide(p:Pose,side:Side):Pose{
  return o;
 }
 
-const defaultSide=(g:GestureName):Side=>g==='greeting'||g==='thoughtful'?'right':'both';
+const defaultSide=(g:GestureName):Side=>g==='greeting'||g==='thoughtful'||g.startsWith('count')?'right':'both';
 
 /** Deterministic, per-gesture live motion layered on top of the held pose. Returns deltas (not weights). */
 function live(c:ResolvedCue,frame:number,local:number,side:Side):Partial<Pose>{
@@ -93,6 +96,11 @@ function live(c:ResolvedCue,frame:number,local:number,side:Side):Partial<Pose>{
    return {lSh:7*b,lEl:9*b,lHand:12*b,rSh:-6*b2,rEl:-8*b2,rHand:-11*b2,pitch:.18*(b+b2)/2,lift:-1.2*b,lF1:-.1*b,rF1:-.1*b2};
   case 'explaining':
    return {lSh:12*b,lEl:10*b,lHand:15*b,rSh:-12*b2,rEl:-10*b2,rHand:-15*b2,pitch:.2*(b+b2)/2,tilt:1.5*fbm(frame*.02,9)*live,lift:-1.4*b,lSp:.15*b,rSp:.15*b2};
+  case 'countOne':case 'countTwo':case 'countThree':{
+   // a small forward tap marks the number, then the head follows it
+   const d:Partial<Pose>={rHand:-4*b,rSh:2.5*b,tilt:1.1*fbm(frame*.02,19)*live,pitch:.07*b};
+   return side==='left'?mirrorDelta(d):d;
+  }
   case 'pointing':
    return side==='left'?{lSh:3*b,lHand:3*b}:{rSh:-3*b,rHand:-3*b};
   case 'celebrating':{

@@ -11,7 +11,19 @@ import {interpolate} from 'remotion';
  * No CSS animation, time, randomness, bitmaps or raster filters.
  */
 export type CharacterKind='adam'|'eve';
-type CharacterHeadProps={kind:CharacterKind;frame:number;seed:number};
+/** Optional acting controls. Without them the head renders exactly as in Episode 01. */
+export interface FaceState{
+ closed?:number;   // 0 eyes open … 1 eyes shut
+ gazeX?:number;    // -1 … 1
+ gazeY?:number;    // -1 … 1
+ smile?:number;    // -0.4 (serious) … 1.2 (broad)
+ brow?:number;     // -1 lowered … 1 raised
+ browTilt?:number; // >0 inner ends raised (tender, longing)
+ open?:number;     // mouth opening 0 … 1
+ turn?:number;     // -1 … 1 three-quarter view
+ wide?:number;     // 0 … 1 eyes opened wider (wonder)
+}
+type CharacterHeadProps={kind:CharacterKind;frame:number;seed:number;face?:FaceState};
 const oscillate=(frame:number,rate:number,seed:number)=>Math.sin(frame*rate+seed);
 const blinkAt=(frame:number,seed:number)=>{
  const phase=((frame+seed*37)%157+157)%157;
@@ -109,16 +121,17 @@ function SideLocks({kind,frame,seed}:{kind:CharacterKind;frame:number;seed:numbe
  </>;
 }
 
-function ExpressiveEye({side,kind,frame,seed}:{side:'left'|'right';kind:CharacterKind;frame:number;seed:number}) {
+function ExpressiveEye({side,kind,frame,seed,face}:{side:'left'|'right';kind:CharacterKind;frame:number;seed:number;face?:FaceState}) {
  const x=(side==='left'?-1:1)*(kind==='eve'?10.1:9.8);
- const blink=blinkAt(frame,seed);
- const glance=oscillate(frame,.007,seed+1)*1.1;
- const eyeScale=Math.max(.08,1-blink);
+ const blink=Math.max(blinkAt(frame,seed),face?.closed??0);
+ const glance=oscillate(frame,.007,seed+1)*(face?.gazeX===undefined?1.1:.25)+(face?.gazeX??0)*1.7;
+ const lookY=(face?.gazeY??0)*.9;
+ const eyeScale=Math.max(.08,1-blink)*(1+(face?.wide??0)*.22);
  const feminine=kind==='eve';
  return <g data-part={side==='left'?'eye-left':'eye-right'} transform={'translate('+x+' 0)'}>
   <g data-part="eyelid" transform={'scale(1 '+eyeScale+')'}>
    <path d="M-4.8 0Q0 -5 4.8 0Q0 4.4 -4.8 0Z" fill="#f8eedd" stroke="#bd9075" strokeWidth=".55"/>
-   <g data-part="pupils" transform={'translate('+glance+' 0)'}>
+   <g data-part="pupils" transform={'translate('+glance+' '+lookY+')'}>
     <circle r="2.15" fill="#815f4d"/>
     <circle r="1.48" fill="#24343b"/>
     <circle cx="-.65" cy="-.8" r=".64" fill="#fffaf1"/>
@@ -131,11 +144,14 @@ function ExpressiveEye({side,kind,frame,seed}:{side:'left'|'right';kind:Characte
  </g>;
 }
 
-export const CharacterHead:React.FC<CharacterHeadProps>=({kind,frame,seed})=>{
+export const CharacterHead:React.FC<CharacterHeadProps>=({kind,frame,seed,face})=>{
  const feminine=kind==='eve';
- const look=oscillate(frame,.006,seed+6)*.55;
- const smile=.7+oscillate(frame,.008,seed+3)*.17;
- const browFeel=oscillate(frame,.008,seed+3)*.35;
+ const turn=face?.turn??0;
+ const look=oscillate(frame,.006,seed+6)*.55+turn*4.6;
+ const smile=face?.smile===undefined?.7+oscillate(frame,.008,seed+3)*.17:face.smile*3.6-2.3;
+ const browFeel=oscillate(frame,.008,seed+3)*.35-(face?.brow??0)*2.4;
+ const browTilt=(face?.browTilt??0)*9;
+ const open=face?.open??0;
  return <g data-part="head-and-face" data-head-design={kind}>
   {kind==='adam'&&<CharacterHairBack kind={kind} frame={frame} seed={seed}/>}
   <g data-part="neck">
@@ -143,9 +159,14 @@ export const CharacterHead:React.FC<CharacterHeadProps>=({kind,frame,seed})=>{
    <path d="M-9 23Q-5 31 8 31L12 35Q4 38 -4 36Z" fill={SKIN.shadow} opacity=".28"/>
   </g>
   <g data-part="ears">
-   <path d="M-23 -6Q-31 -7 -28 5Q-25 11 -21 7Z" fill={SKIN.shadow}/>
-   <path d="M23 -6Q31 -7 28 5Q25 11 21 7Z" fill={SKIN.shadow}/>
-   <path d="M-25 -2Q-27 3 -23 5M25 -2Q27 3 23 5" stroke="#9f7565" strokeWidth="1.1" fill="none"/>
+   <g opacity={1-Math.min(1,Math.max(0,-turn)*2.2)}>
+    <path d="M-23 -6Q-31 -7 -28 5Q-25 11 -21 7Z" fill={SKIN.shadow}/>
+    <path d="M-25 -2Q-27 3 -23 5" stroke="#9f7565" strokeWidth="1.1" fill="none"/>
+   </g>
+   <g opacity={1-Math.min(1,Math.max(0,turn)*2.2)}>
+    <path d="M23 -6Q31 -7 28 5Q25 11 21 7Z" fill={SKIN.shadow}/>
+    <path d="M25 -2Q27 3 23 5" stroke="#9f7565" strokeWidth="1.1" fill="none"/>
+   </g>
   </g>
   <g data-part="head">
    {/* Fully modeled skull, jaw and chin underneath an actual overhanging hairline. */}
@@ -161,21 +182,22 @@ export const CharacterHead:React.FC<CharacterHeadProps>=({kind,frame,seed})=>{
 
   </g>
   <g data-part="eyebrow-left">
-   <path d={feminine?'M-17 -12C-13 -14.3 -9 -14.1 -5.4 -11.4':'M-16 -11.6C-13 -15 -8 -15 -4.5 -12'} stroke="#634a42" strokeWidth={feminine?1.55:2.15} strokeLinecap="round" fill="none" transform={'translate(0 '+(browFeel+(feminine?1.3:5.3))+')'}/>
+   <path d={feminine?'M-17 -12C-13 -14.3 -9 -14.1 -5.4 -11.4':'M-16 -11.6C-13 -15 -8 -15 -4.5 -12'} stroke="#634a42" strokeWidth={feminine?1.55:2.15} strokeLinecap="round" fill="none" transform={'translate('+turn*5+' '+(browFeel+(feminine?1.3:5.3))+') rotate('+(-browTilt)+' -11 -12.5)'}/>
   </g>
   <g data-part="eyebrow-right">
-   <path d={feminine?'M5.5 -11.4C9.7 -14.2 14 -13.6 17 -11':'M4.5 -11.7C8 -14.7 13 -14.7 16 -12'} stroke="#634a42" strokeWidth={feminine?1.55:2.15} strokeLinecap="round" fill="none" transform={'translate(0 '+(browFeel*.6+(feminine?1.3:5.3))+')'}/>
+   <path d={feminine?'M5.5 -11.4C9.7 -14.2 14 -13.6 17 -11':'M4.5 -11.7C8 -14.7 13 -14.7 16 -12'} stroke="#634a42" strokeWidth={feminine?1.55:2.15} strokeLinecap="round" fill="none" transform={'translate('+turn*5+' '+(browFeel*(face?1:.6)+(feminine?1.3:5.3))+') rotate('+browTilt+' 11 -12.5)'}/>
   </g>
   <g data-part="eyes" transform={'translate('+look+' '+(feminine?-5.5:-2.1)+')'}>
-   <ExpressiveEye side="left" kind={kind} frame={frame} seed={seed}/>
-   <ExpressiveEye side="right" kind={kind} frame={frame} seed={seed}/>
+   <ExpressiveEye side="left" kind={kind} frame={frame} seed={seed} face={face}/>
+   <ExpressiveEye side="right" kind={kind} frame={frame} seed={seed} face={face}/>
   </g>
-  <g data-part="nose" transform={feminine ? "translate(0 -5)" : "translate(0 -2)"}>
+  <g data-part="nose" transform={'translate('+turn*6.4+' '+(feminine?-5:-2)+')'}>
    <path d={feminine?'M.2 3.5Q-1.3 7 -1.5 8.9C-2.9 9.2 -2.6 10 -.8 10Q1 10.7 3 9.2':'M.3 3.1Q-2.3 7.7 -2 9.3C-3.4 9.7 -2.8 10.4 -.7 10.3Q1 11 3.4 9.7'} stroke="#ac806a" strokeWidth={feminine?1.2:1.4} fill="none" strokeLinecap="round"/>
    <path d="M2 3.5L3 7" stroke={SKIN.light} strokeWidth="1.1" fill="none" opacity=".6"/>
   </g>
-  <g data-part="mouth" transform={feminine ? 'translate(0 -2)' : 'translate(0 .2)'}>
-   <path d={feminine?'M-5.7 14.2Q-.1 '+(16.3+smile)+' 5.8 13.7':'M-5.8 14.6Q.1 '+(16.8+smile)+' 5.7 14.1'} stroke="#9c6e67" strokeWidth={feminine?1.65:1.9} fill="none" strokeLinecap="round"/>
+  <g data-part="mouth" transform={'translate('+turn*5.2+' '+(feminine?-2:.2)+')'}>
+   {open>.06?<path d={'M-5.2 14.4Q0 '+(13.6+smile*.3)+' 5.2 14.2Q3.6 '+(16.4+open*7)+' 0 '+(16.6+open*7.4)+'Q-3.6 '+(16.4+open*7)+' -5.2 14.4Z'} fill="#5c2f33" stroke="#9c6e67" strokeWidth="1.2" strokeLinejoin="round"/>:null}
+   {open>.06?null:<path d={feminine?'M-5.7 14.2Q-.1 '+(16.3+smile)+' 5.8 13.7':'M-5.8 14.6Q.1 '+(16.8+smile)+' 5.7 14.1'} stroke="#9c6e67" strokeWidth={feminine?1.65:1.9} fill="none" strokeLinecap="round"/>}
    <path d="M-3 18.6Q.1 19.8 3.2 18.3" stroke="#fff1d4" strokeWidth=".95" fill="none" opacity=".55"/>
   </g>
   {kind==='adam'?<AdamFringe frame={frame} seed={seed}/>:<EveFringe frame={frame} seed={seed}/>}
