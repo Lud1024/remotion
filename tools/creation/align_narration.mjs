@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {serializeSrt} from '@remotion/captions';
+fs.mkdirSync('qa/creation',{recursive:true});
 
 const file='audio/ElevenLabs_2026-11-18T19_19_24__s50_sim75_cs15_v4.mp3';
 const binary='node_modules/@remotion/compositor-win32-x64-msvc/';
 const run=(name,args)=>{const r=spawnSync(binary+name+'.exe',args,{encoding:'utf8',maxBuffer:24000000});if(r.status!==0)throw new Error(r.stderr);return r;};
 const durationSec=Number(JSON.parse(run('ffprobe',['-v','error','-show_entries','format=duration','-of','json','public/'+file]).stdout).format.duration);
-const raw=JSON.parse(fs.readFileSync(fs.existsSync('qa/rebuild/refined.json')?'qa/rebuild/refined.json':'qa/rebuild/transcript.json','utf8')).transcription.filter(w=>w.text.trim());
-const script=fs.readFileSync('docs/narration.txt','utf8').trim().split(/\s+/);
+const raw=JSON.parse(fs.readFileSync(fs.existsSync('docs/episodios/01-creacion/historico/refined.json')?'docs/episodios/01-creacion/historico/refined.json':'docs/episodios/01-creacion/historico/transcript.json','utf8')).transcription.filter(w=>w.text.trim());
+const script=fs.readFileSync('docs/episodios/01-creacion/guion.txt','utf8').trim().split(/\s+/);
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 // Global text alignment catches missing/added words; source recognition is never replaced by evenly spaced text.
 const m=script.length,n=raw.length;
@@ -28,7 +29,7 @@ while(i||j){
 assert.ok(matrix[m][n]/m<.06,'Transcription differs too much from supplied script; review audio before proceeding.');
 assert.equal(matches.size,m,'Missing words need manual review.');
 
-const waveform=fs.readFileSync('qa/rebuild/narration.wav');let dataStart=0,length=0,sr=16000;
+const waveform=fs.readFileSync('qa/creation/narration.wav');let dataStart=0,length=0,sr=16000;
 for(let p=12;p+8<=waveform.length;){const id=waveform.toString('ascii',p,p+4),size=waveform.readUInt32LE(p+4);if(id==='fmt ')sr=waveform.readUInt32LE(p+12);if(id==='data'){dataStart=p+8;length=size;break;}p+=8+size+(size%2);}
 assert.ok(length);
 const rms=[];
@@ -112,6 +113,6 @@ const percentile=[...rms].sort((a,b)=>a-b)[Math.floor(rms.length*.95)]||1;
 const envelope=rms.map(v=>Math.round(Math.max(0,Math.min(1,(v-.006)/percentile))*1000)/1000);
 const alignment={file,durationSec,durationInFrames,fps,sha256:createHash('sha256').update(fs.readFileSync('public/'+file)).digest('hex'),words,pages,scenes,markers,envelope,envelopeHz:50,method:'Independent local Whisper base multilingual, short silence-bounded chunks, DTW token timestamps and measured pause refinement. Word timing and mouth phonemes remain estimates.',differences:differences.reverse(),silences,pauseCorrections};
 fs.writeFileSync('src/creation/alignment.json',JSON.stringify(alignment,null,2)+'\n');
-fs.writeFileSync('docs/subtitulos.srt',serializeSrt({lines:pages.map(page=>[{text:page.text,startMs:page.startMs,endMs:page.endMs,timestampMs:null,confidence:null}])}));
-fs.writeFileSync('qa/rebuild/alignment-report.json',JSON.stringify({durationSec,videoSeconds:durationInFrames/fps,scriptWords:m,recognizedWords:n,matchedWords:matches.size,score:matrix[m][n],differences:alignment.differences,highlights:words.filter(w=>w.emphasis).length,pauseCorrections,scenes,markers},null,2)+'\n');
+fs.writeFileSync('docs/episodios/01-creacion/subtitulos.srt',serializeSrt({lines:pages.map(page=>[{text:page.text,startMs:page.startMs,endMs:page.endMs,timestampMs:null,confidence:null}])}));
+fs.writeFileSync('docs/episodios/01-creacion/historico/alignment-report.json',JSON.stringify({durationSec,videoSeconds:durationInFrames/fps,scriptWords:m,recognizedWords:n,matchedWords:matches.size,score:matrix[m][n],differences:alignment.differences,highlights:words.filter(w=>w.emphasis).length,pauseCorrections,scenes,markers},null,2)+'\n');
 console.log(JSON.stringify({durationSec,videoSeconds:durationInFrames/fps,scriptWords:m,recognizedWords:n,differences:alignment.differences,highlights:words.filter(w=>w.emphasis).length,scenes:scenes.map(s=>({id:s.id,start:s.start/fps,end:s.end/fps}))},null,2));

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {openBrowser} from '@remotion/renderer';
+fs.mkdirSync('qa/creation',{recursive:true});
 const d=JSON.parse(fs.readFileSync('src/creation/alignment.json','utf8'));
 const samples=d.scenes.map(s=>Math.min(s.end-2,s.start+80));
 const keyWords=d.words.map((w,i)=>({...w,i})).filter(w=>w.emphasis);
@@ -12,7 +13,7 @@ try {
  page.on('error',e=>errors.push(e.message));
  await page.setViewport({width:1600,height:1180,deviceScaleFactor:1});
  await page.evaluateOnNewDocument(()=>{const f=Number(new URL(location.href).searchParams.get('qa')||0);localStorage.setItem('remotion.time-all',JSON.stringify({LaCreacion:f,LaCreacionVertical:f}));});
- fs.mkdirSync('qa/rebuild/studio',{recursive:true});
+ fs.mkdirSync('qa/creation/studio',{recursive:true});
  async function visit(id,frame,capture=false) {
   await page.goto({url:`http://localhost:3000/${id}?qa=${frame}`,timeout:30000});
   const state=await page.evaluate(async()=>{
@@ -70,7 +71,7 @@ try {
    assert.ok(state.headContours.every(h=>h.chinY>=23&&h.chinY<=27),
     'The soft chin must sit between the overly short and overly long previous designs');
   }
-  if(capture){const {value}=await page._client().send('Page.captureScreenshot',{format:'png',clip:{...state.rect,scale:1},captureBeyondViewport:true});fs.writeFileSync(`qa/rebuild/studio/${id}-${scene.id}-${frame}.png`,Buffer.from(value.data,'base64'));}
+  if(capture){const {value}=await page._client().send('Page.captureScreenshot',{format:'png',clip:{...state.rect,scale:1},captureBeyondViewport:true});fs.writeFileSync(`qa/creation/studio/${id}-${scene.id}-${frame}.png`,Buffer.from(value.data,'base64'));}
   report.push({id,frame,scene:scene.id,caption:state.subtitle,highlighted:state.highlighted});
  }
  for(const id of ['LaCreacion','LaCreacionVertical']) {
@@ -92,7 +93,7 @@ try {
   await visit('LaCreacion',Math.max(0,Math.ceil(word.startMs/1000*d.fps)-1));
   await visit('LaCreacion',Math.ceil(word.startMs/1000*d.fps)+1);
  }
- fs.writeFileSync('qa/rebuild/studio-report.json',JSON.stringify({checked:report.length,errors,frames:report},null,2)+'\n');
+ fs.writeFileSync('qa/creation/studio-report.json',JSON.stringify({checked:report.length,errors,frames:report},null,2)+'\n');
  console.log(`STUDIO_QA ${report.length} checks passed, including all 30 emphasis transitions`);
 }catch(error){console.log('STUDIO_QA FAILED '+error.stack);process.exitCode=1;}
 finally{await b.close({silent:true});}

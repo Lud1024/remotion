@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+fs.mkdirSync('qa/creation',{recursive:true});
 const d=JSON.parse(fs.readFileSync('src/creation/alignment.json','utf8'));
 const settings=JSON.parse(fs.readFileSync('src/creation/sound.json','utf8'));
 const ffmpeg='node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe';
@@ -25,7 +26,7 @@ for(let i=0;i<N;i++){
  }
 }
 assert.ok(peak<1,'Mix would clip');
-const mix='qa/rebuild/mix-review.wav';fs.writeFileSync(mix,out);
+const mix='qa/creation/mix-review.wav';fs.writeFileSync(mix,out);
 const measure=file=>{const r=run(['-hide_banner','-nostats','-i',file,'-af','loudnorm=I=-16:TP=-1:LRA=11:print_format=json','-f','null','-']);return JSON.parse(r.stderr.match(/\{[^{}]*"input_i"[^{}]*\}/)[0]);};
 const measured=measure(mix);assert.ok(Number(measured.input_tp)<-0.5,'Need more headroom');
 // A phone-like band pass verifies that the sound effects retain measurable midrange energy.
@@ -42,9 +43,9 @@ for(let i=0;i<N;i++)for(let ch=0;ch<2;ch++){
  originalEnergy+=input*input;phoneEnergy+=filtered*filtered;
  phoneBuffer.writeInt16LE(Math.round(Math.max(-1,Math.min(1,filtered))*32767),effects.offset+i*4+ch*2);
 }
-fs.writeFileSync('qa/rebuild/effects-phone-band.wav',phoneBuffer);
-const phone=measure('qa/rebuild/effects-phone-band.wav');
+fs.writeFileSync('qa/creation/effects-phone-band.wav',phoneBuffer);
+const phone=measure('qa/creation/effects-phone-band.wav');
 const phoneBand={rangeHz:[300,4000],integratedLufs:Number(phone.input_i),truePeakDb:Number(phone.input_tp),retainedEnergyDb:10*Math.log10(phoneEnergy/originalEnergy)};
 assert.ok(phoneBand.retainedEnergyDb>-12,'Sound effects depend too much on low bass');
 const report={audioSeconds:d.durationSec,videoSeconds:d.durationInFrames/d.fps,samplePeakDb:20*Math.log10(peak),integratedLufs:Number(measured.input_i),truePeakDb:Number(measured.input_tp),effectsGain:settings.effectsGain,effectsIncreaseDb:settings.effectsGainIncreaseDb,mobileBand:phoneBand,narrationTracks:1,note:'Phone-band analysis is a simulation; physical loudspeaker listening is still recommended.'};
-fs.writeFileSync('qa/rebuild/audio-check.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+fs.writeFileSync('qa/creation/audio-check.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
